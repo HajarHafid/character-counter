@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>character counter</title>
+    <link rel="website icon" href="light.png" type="png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<header>  
+    <div class="logo">
+        <img id="image" src="light.png" alt="logo">
+        <h3> Character counter</h3>
+    </div>
+    <img id="mode" src="icone light.png" alt="icone"></img>
+</header>
+    <section class="section1">
+        <h1>Analyse your text in real-time</h1>
+        <form>
+            <textarea id="textarea" placeholder="start typing here..."></textarea>
+            <div>
+            <input type="checkbox" id="excludeSpacesCheckbox">
+            <label for="excludeSpacesCheckbox">Exclude Spaces</label>
+            <input type="checkbox">
+            <label>Set character Limit</label>
+            <p></p>
+            </div>
+        </form>
+</section>
+<section class="section2">
+    <div class="div1">
+        <span id="charcounter">00</span>
+        <p>letters</p>
+    </div>
+    <div class="div2">
+        <span id="wordCounter">00</span>
+        <p>words</p>
+    </div>
+    <div class="div3">
+        <span id="sentenceCounter">00</span>
+        <p>sentence</p>
+    </div>
+  
+</section>
+  <div class="density">
+    <h3>Letter Density</h3>
+    <div id="densityBars"></div>
+  </div>
+ 
+    <script>
+        const image=document.getElementById('image');
+        const icone=document.getElementById('mode');
+        const image1="darck.png";
+        const image2="light.png";
+        const icone1="icone light.png";
+        // const icone2="icone darck.png";
+        const toggleMode = document.getElementById('mode');
+        toggleMode.addEventListener('click',function(){
+            if (document.body.style.backgroundColor==='white') {
+                document.body.style.backgroundColor='black';
+                document.body.style.color ='white';
+                image.src=image1;
+                icone.src='icone darck.png';
+                
+            }else{
+                document.body.style.backgroundColor='white';
+                document.body.style.color ='black';
+                image.src=image2;
+                icone.src=icone1;
+               
+            }
+        });
+        const textarea = document.getElementById('textarea');
+        const charcounter = document.getElementById('charcounter');
+        const wordCounter = document.getElementById('wordCounter');
+        const sentenceCounter = document.getElementById('sentenceCounter');
+        const excludeSpacesCheckbox = document.getElementById('excludeSpacesCheckbox');
+        const densityBars = document.getElementById('densityBars');
+textarea.addEventListener('input', () => {
+  let text = textarea.value; 
+
+  if (excludeSpacesCheckbox.checked) {
+    text = text.replace(/\s+/g, '');
+  }
+
+  const count = text.length;
+  charcounter.textContent = count;
+
+  const wordCount = text.split(/\s+/).filter(word => word !== '').length;
+  wordCounter.textContent = wordCount;
+
+  const sentenceCount = text.split(/[.!?]+/).filter(sentence => sentence.trim() !== '').length;
+  sentenceCounter.textContent = sentenceCount;
+  
+  showDensity(text);
+});
+
+function showDensity(text) {
+      const letters = text.replace(/[^a-zA-Z]/g, '').toUpperCase().split('');
+      const counts = {};
+      letters.forEach(l => counts[l] = (counts[l] || 0) + 1);
+      const total = letters.length || 1;
+      const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0,5);
+      
+      densityBars.innerHTML = sorted.map(([l, c]) => {
+        const percent = ((c / total) * 100).toFixed(1);
+        return `
+          <div class="bar-label">
+            <span>${l}</span><span>${c} (${percent}%)</span>
+          </div>
+          <div class="bar"><div class="bar-fill" style="width:${percent}%;"></div></div>
+        `;
+      }).join('');
+    }
+
+    </script>
+</body>
+</html>
